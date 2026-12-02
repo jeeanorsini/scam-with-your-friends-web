@@ -1,0 +1,71 @@
+/* Touch-first gameplay for landscape phones, independent of viewport width. */
+.mobile-controls,.mobile-hint{display:none}
+@media (pointer:coarse), (any-pointer:coarse), (max-height:600px) and (max-width:1200px){
+ html,body,#root{width:100%;height:100%;margin:0;overscroll-behavior:none}
+ .source-site:has(.game-root){height:100dvh;overflow:hidden}
+ .source-site:has(.game-root) .source-banner{display:none}
+ .source-site-content:has(>.game-root){overflow:hidden}
+ .source-site-content>.game-root{min-height:0;height:100%;width:100%}
+ .office-canvas.office canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+ .mouse-lock,.office-instructions,.desktop-hint,.touch-movement{display:none!important}
+ .mobile-hint{display:inline}
+ .mobile-controls{position:absolute;inset:0;display:block;pointer-events:none;z-index:12;user-select:none;-webkit-user-select:none}
+ .mobile-controls[aria-hidden=true]{display:none}
+ .mobile-stick-wrap{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(13px,env(safe-area-inset-bottom));text-align:center;color:#fff3d0;font-size:10px;font-weight:800;letter-spacing:1.4px}
+ .mobile-stick{position:relative;width:clamp(108px,32dvh,154px);aspect-ratio:1;pointer-events:auto;touch-action:none;border:2px solid #e8e6cc80;border-radius:50%;background:#152c31a0;box-shadow:inset 0 0 0 9px #182f3a55,0 3px 18px #0005;color:#eee0b8;overflow:hidden}
+ .mobile-stick>span{position:absolute;pointer-events:none}
+ .stick-up{top:6px;left:50%;transform:translateX(-50%)}.stick-down{bottom:6px;left:50%;transform:translateX(-50%)}.stick-left{left:6px;top:50%;transform:translateY(-50%)}.stick-right{right:6px;top:50%;transform:translateY(-50%)}
+ .stick-knob{width:43%;height:43%;left:50%;top:50%;border-radius:50%;background:#edcf74dd;border:2px solid #fff0b5;box-shadow:0 4px 10px #0006}
+ .mobile-stick-wrap>span{display:block;margin-top:4px}
+ .mobile-actions{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(54px,64px));gap:6px;align-items:center}
+ .mobile-actions button{pointer-events:auto;touch-action:none;min-height:49px;display:flex;flex-direction:column;gap:1px;padding:3px 2px;background:#162e38d9;border:1px solid #e2dbb58c;border-radius:10px;color:#fff2ce;font-size:10px;line-height:1.05;box-shadow:0 3px 9px #0004}
+ .mobile-actions button b{font-size:20px;line-height:1.05}
+ .mobile-actions button.mobile-interact,.mobile-actions button.is-running{background:#efd05d;color:#223a36;border-color:#fff0b0}
+ .mobile-actions .mobile-photo{grid-column:3;min-height:35px;font-size:11px}
+ .office-top{z-index:14;padding:6px 12px;gap:6px;pointer-events:none}
+ .office-top button{pointer-events:auto;min-height:39px;font-size:11px;padding:7px 9px}
+ .office-top>div{gap:5px}
+ .office-top>div button{min-height:39px;font-size:11px;padding:7px 8px}
+ .office-top>span{display:none}
+ .office-top>div button:disabled{display:none}
+ .world-location{left:12px;top:54px;bottom:auto;width:112px;gap:3px;padding:5px 8px;pointer-events:none}
+ .world-location b{font-size:12px}.world-location>span{display:none}
+ .office-quota{top:52px;bottom:auto!important;right:12px!important;width:auto;gap:2px;pointer-events:none}
+ .office-quota strong{font-size:20px}.office-quota strong>span{font-size:14px}.office-quota small{font-size:7px}
+ .world-hint{bottom:9px;max-width:calc(100% - 370px);width:max-content;white-space:normal;font-size:11px;padding:6px 9px;line-height:1.3}
+ .crosshair{transform:translate(-50%,-50%);font-size:20px}
+ .main-menu{left:5%;top:50px;bottom:12px;width:90%;display:grid;grid-template-columns:minmax(150px,1fr) minmax(230px,1fr);gap:8px 24px;align-content:center;overflow:auto}
+ .main-menu .game-logo{grid-column:1;grid-row:1;align-self:center}.main-menu .logo-stamp{font-size:8px;margin-bottom:8px}
+ .main-menu .game-logo h1{font-size:clamp(52px,19dvh,100px);letter-spacing:-2px}
+ .main-menu .game-logo h1>span{font-size:clamp(16px,5dvh,30px);letter-spacing:3px}
+ .main-menu .game-logo h1>strong{font-size:clamp(32px,10dvh,60px)}
+ .main-menu .menu-tagline{grid-column:1;grid-row:2;font-size:10px;margin:0}
+ .main-menu .menu-actions{grid-column:2;grid-row:1/3;align-self:center;width:100%;max-width:400px}
+ .menu-actions>button{min-height:44px;padding:8px 12px;margin-bottom:8px}
+ .menu-actions>button>span:not(.menu-count){font-size:14px}.menu-actions>button small{font-size:8px}
+ .menu-secondary{gap:10px;flex-wrap:wrap;margin-top:8px}.menu-secondary button{min-height:36px;font-size:11px}
+ .menu-top{padding:7px 14px}.menu-account{min-height:36px;padding:5px 9px}
+ .menu-note,.office-caption,.menu-footer{display:none}
+ .desktop-top{height:38px;padding:0 10px}
+ .desktop-top button{min-height:36px}.desktop-top>div{gap:8px}
+ .desktop-icons{inset:42px 8px 54px;display:grid;grid-template-columns:repeat(auto-fill,minmax(65px,1fr));grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:65px;gap:4px;overflow:auto;align-content:start;touch-action:pan-y}
+ .desktop-icon{min-height:62px;padding:3px 1px;gap:3px}.desktop-icon>span{width:38px;height:38px}.desktop-icon>span svg{width:23px;height:23px}.desktop-icon b{font-size:10px}
+ .desktop-watermark{display:none}
+ .source-site-content .os-window,.source-site-content .os-window.maximized{left:5px!important;top:40px!important;width:calc(100% - 10px)!important;height:calc(100% - 94px)!important;max-height:calc(100% - 94px)!important;min-width:0;max-width:none}
+ .window-title{height:40px;min-height:40px;touch-action:auto;cursor:default}.window-controls button{width:44px}.window-body{touch-action:pan-y;overscroll-behavior:contain}
+ .taskbar{height:51px;padding:0 6px;gap:5px}.taskbar-apps{gap:2px}.taskbar-apps button{height:42px;min-width:42px}.start-kos{height:42px;width:40px;padding-right:5px}
+ .taskbar-quota{min-width:125px;width:145px;padding:0 5px;gap:3px;font-size:8px}.taskbar-quota>strong{font-size:9px}.system-tray{gap:3px;padding-left:0}.system-tray-clock{display:none!important}
+ .modal-scrim{padding:5px}.modal{max-height:calc(100dvh - 10px)}.modal>header{position:sticky;top:0;z-index:2}.modal>header button{min-width:44px;min-height:40px}.modal-content{padding:14px}
+ .phone-app .reply-options button,.phone-app .reply-input button,.phone-app .call-controls button,.phone-app .ring-actions button{min-height:44px;font-size:12px}
+ .phone-app .reply-input input{font-size:16px}.phone-app .conversation{height:105px;min-height:80px}
+ .incoming-toast{top:48px;right:6px;left:auto;min-width:0;max-width:340px;padding:6px;gap:6px}
+ .incoming-toast button{height:44px;width:44px;min-height:44px}.incoming-toast>.portrait{width:36px;height:36px}
+ .event-alert{bottom:auto;top:105px;right:8px;max-width:180px;padding:6px}
+ .source-site-content .shift-countdown-warning{top:48px;padding:5px 8px}
+ .room-badge{top:94px;left:12px}
+}
+@media (max-width:560px) and (orientation:portrait){
+ .main-menu{display:flex;flex-direction:column;top:52px;bottom:12px;justify-content:center;gap:10px}
+ .world-hint{bottom:175px;max-width:80%}
+ .mobile-actions{grid-template-columns:repeat(3,52px)}
+}

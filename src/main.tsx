@@ -3,4 +3,5 @@ import App from './App';
 import AdminPage from './components/AdminPage';
 import './styles.css';
 import './components/admin.css';
+import './mobile.css';
 createRoot(document.getElementById('root')!).render(location.pathname === '/admin' || location.pathname.startsWith('/admin/') ? <AdminPage/> : <App/>);
