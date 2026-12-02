@@ -172,6 +172,6 @@ public class MainActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
     @Override public void onBackPressed() { if (failure == null && web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
-    @Override protected void onPause() { if (speech != null) speech.cancelAll(); super.onPause(); }
+    @Override protected void onPause() { if (speech != null) speech.pause(); super.onPause(); }
     @Override protected void onDestroy() { if (root != null) removeWeb(); if (speech != null) speech.close(); super.onDestroy(); }
 }

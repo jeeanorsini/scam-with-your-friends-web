@@ -23,7 +23,7 @@ final class GameSpeech {
     private final Activity activity;
     private SpeechRecognizer recognizer;
     private TextToSpeech tts;
-    private boolean ready, closed;
+    private boolean ready, closed, requestingPermission, ttsFailed;
     private Job recognition, speaking, pending;
     private static final class Job {
         final String id,lang,text; final float rate,pitch; final JavaScriptReplyProxy proxy;
@@ -52,10 +52,10 @@ final class GameSpeech {
     }
     private void requestRecognition(Job job){
         cancelRecognition();stopSpeech();recognition=job;
-        if(activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},MIC_PERMISSION);return;}
+        if(activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){requestingPermission=true;activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},MIC_PERMISSION);return;}
         begin(job);
     }
-    void permissionResult(int[] g){Job j=recognition;if(j==null)return;if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)begin(j);else fail(j,"not-allowed");}
+    void permissionResult(int[] g){requestingPermission=false;Job j=recognition;if(j==null)return;if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)begin(j);else fail(j,"not-allowed");}
     private void begin(Job j){
         if(recognition!=j||closed)return;
         if(!SpeechRecognizer.isRecognitionAvailable(activity)){fail(j,"unsupported");return;}
@@ -86,12 +86,13 @@ final class GameSpeech {
     private void cancelRecognition(){recognition=null;destroyRecognizer();}
     private void speak(Job j){
         if(j.text.trim().isEmpty()||j.text.length()>2000)return;
+        if(ttsFailed){j.emit("speechError","Habilite a síntese de voz do Android e reabra o jogo.");return;}
         stopSpeech();speaking=j;
         if(tts==null){
             pending=j;
             tts=new TextToSpeech(activity,status->activity.runOnUiThread(()->{
                 if(closed)return;
-                ready=status==TextToSpeech.SUCCESS;
+                ready=status==TextToSpeech.SUCCESS;ttsFailed=!ready;
                 if(ready)tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
                     public void onStart(String id){emitSpeech(id,"speechStart","");}
                     public void onDone(String id){emitSpeech(id,"speechEnd","");}
@@ -111,6 +112,7 @@ final class GameSpeech {
     }
     private void emitSpeech(String id,String event,String value){activity.runOnUiThread(()->{Job j=speaking;if(j!=null&&j.id.equals(id)){if(!event.equals("speechStart"))speaking=null;j.emit(event,value);}});}
     private void stopSpeech(){pending=null;speaking=null;if(tts!=null)try{tts.stop();}catch(Exception ignored){}}
+    void pause(){if(!requestingPermission)cancelAll();else stopSpeech();}
     void cancelAll(){Job r=recognition;Job s=speaking;cancelRecognition();stopSpeech();if(r!=null)r.emit("end","");if(s!=null)s.emit("speechEnd","");}
     void close(){closed=true;cancelAll();if(tts!=null){tts.shutdown();tts=null;}}
 }
