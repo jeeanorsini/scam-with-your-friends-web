@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
     namespace 'com.jeanorsini.scamweb'
     compileSdk 35
-    defaultConfig { applicationId 'com.jeanorsini.scamweb'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.2.0' }
+    defaultConfig { applicationId 'com.jeanorsini.scamweb'; minSdk 26; targetSdk 35; versionCode 4; versionName '0.2.1' }
 }
 
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.media.AudioAttributes;
 import android.os.Bundle;
 import android.speech.*;
 import android.speech.tts.TextToSpeech;
@@ -30,7 +31,7 @@ final class GameSpeech {
         Job(JSONObject j,JavaScriptReplyProxy p) { id=j.optString("id");lang=j.optString("lang","pt-BR");text=j.optString("text");rate=(float)Math.max(.55,Math.min(1.6,j.optDouble("rate",1)));pitch=(float)Math.max(.55,Math.min(1.6,j.optDouble("pitch",1)));proxy=p; }
         void emit(String event,String value) { try { JSONObject r=new JSONObject();r.put("id",id);r.put("event",event);r.put("value",value);proxy.postMessage(r.toString()); } catch(Exception ignored){} }
     }
-    GameSpeech(Activity a) { activity=a; }
+    GameSpeech(Activity a) { activity=a; warmup(); }
     void attach(WebView web,String home) {
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))return;
         Uri u=Uri.parse(home);
@@ -88,19 +89,27 @@ final class GameSpeech {
         if(j.text.trim().isEmpty()||j.text.length()>2000)return;
         if(ttsFailed){j.emit("speechError","Habilite a síntese de voz do Android e reabra o jogo.");return;}
         stopSpeech();speaking=j;
-        if(tts==null){
-            pending=j;
+        if(ready)play(j);else {pending=j;warmup();}
+    }
+    private void warmup(){
+        if(tts!=null||closed||ttsFailed)return;
+        try{
             tts=new TextToSpeech(activity,status->activity.runOnUiThread(()->{
-                if(closed)return;
+                if(closed||tts==null)return;
                 ready=status==TextToSpeech.SUCCESS;ttsFailed=!ready;
-                if(ready)tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
-                    public void onStart(String id){emitSpeech(id,"speechStart","");}
-                    public void onDone(String id){emitSpeech(id,"speechEnd","");}
-                    public void onError(String id){emitSpeech(id,"speechError","Não foi possível reproduzir a voz.");}
-                });
+                if(ready){
+                    tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                    tts.setLanguage(Locale.forLanguageTag("pt-BR"));
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
+                        public void onStart(String id){emitSpeech(id,"speechStart","");}
+                        public void onRangeStart(String id,int start,int end,int frame){emitSpeech(id,"speechRange",Integer.toString(start));}
+                        public void onDone(String id){emitSpeech(id,"speechEnd","");}
+                        public void onError(String id){emitSpeech(id,"speechError","Não foi possível reproduzir a voz.");}
+                    });
+                }
                 Job next=pending;pending=null;if(next!=null&&speaking==next){if(ready)play(next);else{next.emit("speechError","Instale ou habilite a síntese de voz do Android.");speaking=null;}}
             }));
-        }else if(ready)play(j);else pending=j;
+        }catch(Exception e){ttsFailed=true;Job next=pending;pending=null;if(next!=null){next.emit("speechError","Não foi possível iniciar a voz do Android.");speaking=null;}}
     }
     private void play(Job j){
         try{
@@ -110,7 +119,7 @@ final class GameSpeech {
             if(tts.speak(j.text,TextToSpeech.QUEUE_FLUSH,null,j.id)==TextToSpeech.ERROR){j.emit("speechError","Falha na síntese de voz.");speaking=null;}
         }catch(Exception e){j.emit("speechError","Falha na síntese de voz.");speaking=null;}
     }
-    private void emitSpeech(String id,String event,String value){activity.runOnUiThread(()->{Job j=speaking;if(j!=null&&j.id.equals(id)){if(!event.equals("speechStart"))speaking=null;j.emit(event,value);}});}
+    private void emitSpeech(String id,String event,String value){activity.runOnUiThread(()->{Job j=speaking;if(j!=null&&j.id.equals(id)){if(event.equals("speechEnd")||event.equals("speechError"))speaking=null;j.emit(event,value);}});}
     private void stopSpeech(){pending=null;speaking=null;if(tts!=null)try{tts.stop();}catch(Exception ignored){}}
     void pause(){if(!requestingPermission)cancelAll();else stopSpeech();}
     void cancelAll(){Job r=recognition;Job s=speaking;cancelRecognition();stopSpeech();if(r!=null)r.emit("end","");if(s!=null)s.emit("speechEnd","");}

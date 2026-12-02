@@ -15,9 +15,9 @@ export function androidRecognizer():Recognizer{
  stop(){send('stopRecognition',id);},abort(){handlers.delete(id);send('cancelRecognition',id);}};
  return r;
 }
-export function androidSpeak(text:string,lang:string,rate:number,pitch:number,callbacks:{start():void;end():void;error(message:string):void}){
+export function androidSpeak(text:string,lang:string,rate:number,pitch:number,callbacks:{start():void;range?():void;end():void;error(message:string):void}){
  const id=next();let ended=false;
- handlers.set(id,m=>{if(ended)return;if(m.event==='speechStart')callbacks.start();else if(m.event==='speechEnd'||m.event==='speechError'){ended=true;handlers.delete(id);if(m.event==='speechError')callbacks.error(m.value);else callbacks.end();}});
+ handlers.set(id,m=>{if(ended)return;if(m.event==='speechStart')callbacks.start();else if(m.event==='speechRange')callbacks.range?.();else if(m.event==='speechEnd'||m.event==='speechError'){ended=true;handlers.delete(id);if(m.event==='speechError')callbacks.error(m.value);else callbacks.end();}});
  send('speak',id,{text,lang,rate,pitch});
  return ()=>{ended=true;handlers.delete(id);send('stopSpeech',id);};
 }
