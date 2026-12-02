@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { Call } from './engine';
 import { callerProfiles } from './dialogueContent';
 import { playPcmStream, unlockSpeechAudio } from './pcmSpeech';
+import {hasNativeSpeech,androidSpeak} from './androidSpeech';
 export interface SpeechConfig { provider: 'browser'|'minimax'|'elevenlabs'; available: boolean; model: string; voice: string; voices: string[]; base: string }
 export function speechSpeed() { try { const n=Number(localStorage.getItem('swyf-speech-speed')); return n >= .8 && n <= 1.3 ? n : 1.12; } catch { return 1.12; } }
 export function chooseSystemVoice(voices: SpeechSynthesisVoice[], person: number, locale=getLocale()) {
@@ -36,6 +37,15 @@ export function useCallerSpeech(call: Call|null, sound: boolean, paused: boolean
   const controller=new AbortController();abort.current=controller;const {signal}=controller; let disposed=false;
   const update=(n:number)=>{if(!disposed)setLevel(n);};
   const native=()=>{
+   if(hasNativeSpeech()){
+    const profile=callerProfiles[call.person];let timer:ReturnType<typeof setInterval>|undefined;let watchdog:ReturnType<typeof setTimeout>|undefined;
+    const end=()=>{clearInterval(timer);clearTimeout(watchdog);if(!disposed){setLevel(0);setLoading(false);}};
+    const pitches=[1.12,.76,1.24,.83,1.35,.95,.68,1.05];const rates=[.88,.98,1.11,.92,1.18,.83,1.03,1.06];
+    setLoading(true);
+    const cancelNative=androidSpeak(t(line.text),languageTags[locale],speed*profile.rate*(rates[call.person]||1),pitches[call.person]||1,{start:()=>{clearTimeout(watchdog);if(disposed)return;setLoading(false);timer=setInterval(()=>update(.2+.55*Math.abs(Math.sin(performance.now()/90))),55);},end,error:message=>{end();if(!disposed)setError(message);}});
+    watchdog=setTimeout(()=>{cancelNative();end();if(!disposed)setError('A voz do Android não iniciou. Toque para reproduzir novamente.');},12000);
+    signal.addEventListener('abort',()=>{cancelNative();end();},{once:true});return;
+   }
    if (!('speechSynthesis' in window)) {setError('当前浏览器无法朗读，可配置云端语音。');return;}
    const profile=callerProfiles[call.person]; const utterance=new SpeechSynthesisUtterance(t(line.text)); utterance.lang=languageTags[locale]; utterance.rate=speed*profile.rate; utterance.pitch=profile.pitch;utterance.volume=.75;
    const voice=chooseSystemVoice(speechSynthesis.getVoices(),call.person); if(voice)utterance.voice=voice;
@@ -66,5 +76,5 @@ export function useCallerSpeech(call: Call|null, sound: boolean, paused: boolean
   } else native();
   return()=>{disposed=true;controller.abort();};
  },[key,call?.status,sound,paused,config,repeat,speed,stop,locale,roomCode]);
- return {level,loading,error,mode:config?.available?config.provider:'系统语音',cloud:!!config?.available,stop,replay:()=>{if(!sound || paused)return;unlockSpeechAudio();lastPlayed.current='';setRepeat(n=>n+1);}};
+ return {level,loading,error,mode:config?.available?config.provider:hasNativeSpeech()?'Voz Android':'系统语音',cloud:!!config?.available,stop,replay:()=>{if(!sound || paused)return;unlockSpeechAudio();lastPlayed.current='';setRepeat(n=>n+1);}};
 }

@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private static final String TAG = "ScamWeb";
     private WebView web;
     private PermissionRequest audio;
+    private GameSpeech speech;
     private FrameLayout root;
     private LinearLayout failure;
 
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        speech = new GameSpeech(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         setContentView(root);
@@ -80,6 +82,7 @@ public class MainActivity extends Activity {
                     Log.e(TAG, "WebView renderer stopped; crashed=" + detail.didCrash());
                     if (v == web) {
                         audio = null;
+                        speech.cancelAll();
                         web = null;
                         root.removeView(v);
                         v.destroy();
@@ -111,6 +114,7 @@ public class MainActivity extends Activity {
             });
             web.setBackgroundColor(Color.BLACK);
             root.addView(web, new FrameLayout.LayoutParams(-1,-1));
+            speech.attach(web, HOME);
             web.loadUrl(HOME);
         } catch (RuntimeException | LinkageError e) {
             Log.e(TAG, "WebView startup failed", e);
@@ -120,6 +124,7 @@ public class MainActivity extends Activity {
     }
 
     private void removeWeb() {
+        if (speech != null) speech.cancelAll();
         if (audio != null) { try { audio.deny(); } catch (RuntimeException ignored) {} audio = null; }
         WebView old = web;
         web = null;
@@ -155,6 +160,7 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int r,String[] p,int[] g) {
         super.onRequestPermissionsResult(r,p,g);
+        if (r == GameSpeech.MIC_PERMISSION) { speech.permissionResult(g); return; }
         if (r == 1 && audio != null) {
             PermissionRequest a = audio; audio = null;
             try {
@@ -166,5 +172,6 @@ public class MainActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
     @Override public void onBackPressed() { if (failure == null && web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
-    @Override protected void onDestroy() { if (root != null) removeWeb(); super.onDestroy(); }
+    @Override protected void onPause() { if (speech != null) speech.cancelAll(); super.onPause(); }
+    @Override protected void onDestroy() { if (root != null) removeWeb(); if (speech != null) speech.close(); super.onDestroy(); }
 }

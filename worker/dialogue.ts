@@ -26,6 +26,7 @@ export async function generateDialogue(env: Env, call: Call, text: string, fetch
  const requestBody = {
   model: env.AI_MODEL, temperature: .8, max_tokens: 768,
   ...(deepSeek ? { thinking: { type: 'disabled' } } : {}),
+  ...(new URL(base).hostname === 'api.groq.com' && /^openai\/gpt-oss-/.test(env.AI_MODEL||'') ? { reasoning_effort: 'low' } : {}),
   ...(new URL(base).hostname === 'openrouter.ai' ? { provider: { require_parameters: true } } : {}),
   // Spoken history has no JSON envelope. Supply explicitly named speakers as
   // context data for every provider, never as examples of the output format.

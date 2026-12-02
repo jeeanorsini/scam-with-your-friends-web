@@ -2,6 +2,7 @@ import {useLocale} from '../i18n/LanguageSelector';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {createRecognitionSession,recognitionError,type Recognizer} from './speechInput';
 import {speechLevel} from './pcmSpeech';
+import {hasNativeSpeech,androidRecognizer} from './androidSpeech';
 export function useSpeechInput(options:{callKey:string;enabled:boolean;result(text:string):void;focus():void;interrupt():void;level?(value:number):void;factory?:()=>Recognizer}) {
  const locale=useLocale();
  const [listening,setListening]=useState(false),[error,setError]=useState(''),[interim,setInterim]=useState('');
@@ -15,18 +16,19 @@ export function useSpeechInput(options:{callKey:string;enabled:boolean;result(te
   const token=generation.current;
   const w=window as unknown as {SpeechRecognition?:new()=>Recognizer;webkitSpeechRecognition?:new()=>Recognizer};
   const Ctor=w.SpeechRecognition||w.webkitSpeechRecognition;
-  if(!options.factory&&!Ctor){setError(recognitionError('unsupported'));latest.current.focus();return;}
-  let recognizer:Recognizer;try{recognizer=options.factory?options.factory():new Ctor!();}catch{setError(recognitionError('unsupported'));latest.current.focus();return;}
+  const native=!options.factory&&hasNativeSpeech();
+  if(!options.factory&&!native&&!Ctor){setError(recognitionError('unsupported'));latest.current.focus();return;}
+  let recognizer:Recognizer;try{recognizer=options.factory?options.factory():native?androidRecognizer():new Ctor!();}catch{setError(recognitionError('unsupported'));latest.current.focus();return;}
   let ended=false;
   session.current=createRecognitionSession(recognizer,{
    interim:value=>{if(token===generation.current)setInterim(value);},
    active:value=>{if(token===generation.current)setListening(value);},
    text:value=>{if(token===generation.current&&latest.current.enabled)latest.current.result(value);},
    error:value=>{if(token===generation.current)setError(value);},
-   done:()=>{ended=true;disposeMeter.current();latest.current.level?.(0);if(token===generation.current){setListening(false);latest.current.focus();}},
+   done:()=>{ended=true;disposeMeter.current();latest.current.level?.(0);if(token===generation.current){setListening(false);if(!native)latest.current.focus();}},
   });
   // Recognition and its level meter never disable the text composer.
-  if(!ended&&!options.factory&&!window.matchMedia('(pointer: coarse)').matches&&navigator.mediaDevices?.getUserMedia)void navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(stream=>{
+  if(!ended&&!native&&!options.factory&&!window.matchMedia('(pointer: coarse)').matches&&navigator.mediaDevices?.getUserMedia)void navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(stream=>{
    if(ended||token!==generation.current){stream.getTracks().forEach(t=>t.stop());return;}
    let ctx:AudioContext;
    try{ctx=new AudioContext();}catch{stream.getTracks().forEach(t=>t.stop());return;}
