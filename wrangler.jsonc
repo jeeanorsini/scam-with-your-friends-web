@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "scam-with-your-friends-web-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "62ca78f2-8d48-41e4-85bc-88bea68bb24f",
       "migrations_dir": "migrations"
     }
   ],
@@ -41,5 +41,10 @@
   },
   "workers_dev": true,
   "preview_urls": false,
-  "vars": {"ACCOUNTS_ENABLED": "false"}
+  "vars": {
+    "ACCOUNTS_ENABLED": "false",
+    "AUTH_ORIGIN": "https://scam-with-your-friends-web.jeanorsini.workers.dev",
+    "AI_BASE_URL": "https://api.groq.com/openai/v1",
+    "AI_MODEL": "openai/gpt-oss-20b"
+  }
 }
