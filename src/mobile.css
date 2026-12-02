@@ -51,8 +51,8 @@
  .desktop-icons{inset:42px 8px 54px;display:grid;grid-template-columns:repeat(auto-fill,minmax(65px,1fr));grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:65px;gap:4px;overflow:auto;align-content:start;touch-action:pan-y}
  .desktop-icon{min-height:62px;padding:3px 1px;gap:3px}.desktop-icon>span{width:38px;height:38px}.desktop-icon>span svg{width:23px;height:23px}.desktop-icon b{font-size:10px}
  .desktop-watermark{display:none}
- .source-site-content .os-window,.source-site-content .os-window.maximized{left:5px!important;top:40px!important;width:calc(100% - 10px)!important;height:calc(100% - 94px)!important;max-height:calc(100% - 94px)!important;min-width:0;max-width:none}
- .window-title{height:40px;min-height:40px;touch-action:auto;cursor:default}.window-controls button{width:44px}.window-body{touch-action:pan-y;overscroll-behavior:contain}
+ .source-site-content .os-window,.source-site-content .os-window.maximized{left:var(--win-x)!important;top:var(--win-y)!important;width:var(--win-w)!important;height:var(--win-h)!important;max-height:none!important;min-width:0;max-width:none!important;transform:none!important;animation:none}
+ .window-title{height:40px;min-height:40px;touch-action:none;cursor:move}.window-controls button{width:44px}.window-body{touch-action:pan-y;overscroll-behavior:contain}
  .taskbar{height:51px;padding:0 6px;gap:5px}.taskbar-apps{gap:2px}.taskbar-apps button{height:42px;min-width:42px}.start-kos{height:42px;width:40px;padding-right:5px}
  .taskbar-quota{min-width:125px;width:145px;padding:0 5px;gap:3px;font-size:8px}.taskbar-quota>strong{font-size:9px}.system-tray{gap:3px;padding-left:0}.system-tray-clock{display:none!important}
  .modal-scrim{padding:5px}.modal{max-height:calc(100dvh - 10px)}.modal>header{position:sticky;top:0;z-index:2}.modal>header button{min-width:44px;min-height:40px}.modal-content{padding:14px}
@@ -111,3 +111,26 @@
 @media (max-width:560px) and (orientation:portrait){
  .phone-window .phone-app.voice-first{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
 }
+
+/* Hiding a window never unmounts its application or interrupts call audio. */
+.os-window[hidden],.desktop[hidden]{display:none!important}
+.window-title-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.window-resize-handle{position:absolute;bottom:0;right:0;width:22px;height:22px;z-index:4;touch-action:none;cursor:nwse-resize;background:linear-gradient(135deg,transparent 53%,#7c9a95 54%,#7c9a95 60%,transparent 61%,transparent 69%,#7c9a95 70%,#7c9a95 76%,transparent 77%)}
+.taskbar-apps .is-minimized{opacity:.7;border-bottom:2px dashed #dec670}.taskbar-apps .is-in-call i{background:#6bd796;animation:none;box-shadow:0 0 6px #6bd796}.taskbar-apps .is-in-call.is-minimized{opacity:1;border-bottom-color:#6bd796}
+@media (pointer:coarse), (any-pointer:coarse), (max-height:600px) and (max-width:1200px){
+ .source-site-content .os-window{container-type:size}
+ .window-resize-handle{width:29px;height:29px;z-index:8}
+ .window-title{touch-action:none;user-select:none;-webkit-user-select:none}
+ .phone-window .mobile-call-panel{overflow-y:auto;justify-content:safe center;gap:5px;padding:3px}
+ .phone-window .mobile-call-mic{min-height:65px;max-height:108px;flex:1 0 auto;padding:4px;gap:2px}
+ .phone-window .mobile-call-mic svg{width:28px;height:28px}
+ .phone-window .mobile-call-mic strong{font-size:clamp(12px,3.8cqw,19px)}
+ .phone-window .mobile-call-mic small{font-size:9px}.phone-window .mobile-call-status{font-size:clamp(12px,3.3cqw,17px)}
+ .phone-window .mobile-call-bottom button{font-size:clamp(10px,2.6cqw,12px);min-height:37px;padding:4px;gap:3px}
+ .phone-window .mobile-call-bottom button svg{width:16px;height:16px}
+ .phone-window .phone-overview .caller-meta strong{font-size:clamp(11px,3.5cqw,17px)}
+ .phone-window .phone-overview .caller-meta small{font-size:9px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .phone-window .phone-overview .waveform{flex-basis:13px;height:13px}
+ .phone-window .mobile-task{flex-shrink:0}
+}
+@container (max-height:260px){.phone-window .phone-overview .caller-meta small{display:none}.phone-window .mobile-call-mic small{display:none}.phone-window .mobile-call-mic{min-height:55px}.phone-window .mobile-call-bottom button{min-height:33px}.phone-window .mobile-call-status{min-height:17px}.phone-window .phone-app.voice-first{gap:5px;padding:5px}}
